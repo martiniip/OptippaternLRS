@@ -1,0 +1,31 @@
+[BEGIN PROBLEM]
+The Longest Run Subsequence (LRS) problem is defined as follows: Given an input string S over an alphabet Σ, the goal is to extract a subsequence S∗ composed of entire runs from S, such that each symbol from the alphabet appears in at most one run in S∗, and the total length of S∗ is maximized. A run is a maximal sequence of consecutive identical characters. The selected runs in S∗ must preserve their original order in S, and cannot overlap.
+[END PROBLEM]
+[BEGIN EVALUATION GRAPH]
+[BEGIN DATA]
+[BEGIN DATA - FIELD DESCRIPTION]
+- normalized_length: Length of the run divided by the total string length.
+- opportunity: Estimated potential contribution of the run to the total LRS  1/(1+ gap). where gap= next_run_start - start.
+- distance_next: Normalized distance to the next occurrence of the same symbol.
+- local_density: Frequency of the character in the entire string divided by its total length.
+[END DATA - FIELD DESCRIPTION]
+node,normalized-length,opportunity ,distance-next,local_density 
+{{graph_data_evalution}}
+[END DATA]
+[END EVALUATION GRAPH]
+[BEGIN RULES ANSWERING]
+Consider the following equation to assign a probability range to each node: 
+\text{Influence(N)} = \text{sigmoid}\left(\alpha_1 \cdot (1 - (\beta_1 - normalized-length)) + \alpha_2 \cdot (1 - (\beta_2 - opportunity)) + \alpha_3 \cdot (1 - (\beta_3 - distance-next)) + \alpha_4 \cdot (1 - (\beta_4 - local_density))\right)
+- Alpha: Represents the weighting coefficients assigned to each metric in the influence calculation. The sum of all alpha values must equal 1 (\(\sum_{i=1}^{4} \alpha_i = 1\)), and each alpha value could be different, inferring the proper distribution representing the importance among the metrics. Each alpha coefficient (\(\alpha_{i}\)) is constrained to the range (0, 1). 
+- Beta: Represents a factor of desirable results for each metric, indicating their relative importance. Each beta value (\(\beta_{i}\)) is independent and constrained to the range (0, 1). The beta value indicates where the favorable values are expected relative to the metrics; it serves as a repair parameter.
+The task is to analyze the provided Evaluation Graph metrics and determine appropriate values for the α (alpha) and β (beta) parameters that best reflect the influence of each node on the selection process for the Longest Run Subsequence problem.
+The response must be only in the following format:
+alpha_1={{value_alpha_1}}
+alpha_2={{value_alpha_2}}
+alpha_3={{value_alpha_3}}
+alpha_4={{value_alpha_4}}
+beta_1={{value_beta_1}}
+beta_2={{value_beta_2}}
+beta_3={{value_beta_3}}
+beta_4={{value_beta_4}}
+[END RULES ANSWERING]

@@ -9,16 +9,14 @@
 import time
 from pathlib import Path
 
-def generate_random_name(prefix, extension):
-    timestamp = time.strftime("%Y%m%d_%H%M%S")
-    return f"{prefix}_{timestamp}.{extension}"
+def generatename(prefix, extension):
+    return f"{prefix}.{extension}"
 
-def write_file(content, prefix, extension="txt"):
-    name_file = generate_random_name(prefix, extension)
+
+def write_file(content, prefix, filename):
     path = Path(f"outputs/{prefix}/")
-    if not path.exists():
-        path.mkdir(parents=True, exist_ok=True)
+    path.mkdir(parents=True, exist_ok=True)
 
-    with open(f"{path.as_posix()}/{name_file}", "w") as f:
+    with open(path / filename, "w") as f:
         f.write(content)
-        print(f"{prefix} generated: outputs/{prefix}/{name_file}")
+        print(f"{prefix} generated: {path / filename}")

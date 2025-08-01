@@ -8,12 +8,13 @@
 
 from src.metrics import calculate_metrics
 from src.utils import write_file
+import os
 
 def build_prompt(path_evaluation_graph, path_example_graph, path_high_quality_nodes_example):
 
     template = ""
     if path_example_graph != "":
-        with open("prompts/k-dDSP problem/template.txt", "r") as f:
+        with open("prompts/LRS problem/template.txt", "r") as f:
             template = f.read()
 
         with open(path_high_quality_nodes_example, "r") as f:
@@ -23,9 +24,15 @@ def build_prompt(path_evaluation_graph, path_example_graph, path_high_quality_no
         metrics_example_graph = calculate_metrics(path_example_graph)
         template = template.replace("{{graph_data_example}}", metrics_example_graph)
     else:
-        with open("prompts/k-dDSP problem/template-without-example.txt", "r") as f:
+        with open("prompts/LRS problem/template-without-example.txt", "r") as f:
             template = f.read()
 
     metrics_evaluate_graph = calculate_metrics(path_evaluation_graph)
     template = template.replace("{{graph_data_evalution}}", metrics_evaluate_graph)
-    write_file(template, "prompts")
+    #write_file(template, "prompts")
+    # Extraer solo el nombre del archivo, como "len_200_sigma16_12.txt"
+    filename = os.path.basename(path_evaluation_graph)
+
+    # Guardar el prompt con ese nombre en la carpeta prompts/
+    write_file(template, prefix="prompts", filename=filename)
+    
