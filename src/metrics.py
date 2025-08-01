@@ -63,7 +63,7 @@ def distance_next(runs, S):
         if next_occurrence is not None:
             distance = (next_occurrence - end_pos) / n
         else:
-            distance = 1.0  # No next occurrence
+            distance = 1.0 
         
         distances.append(distance)
     
@@ -88,6 +88,7 @@ def local_density(runs, S):
     
     return densities
 
+
 def calculate_metrics(path_file):
     sequence = read_sequence_from_file(path_file)
     runs = compute_runs_decomposition(sequence)
@@ -101,13 +102,10 @@ def calculate_metrics(path_file):
     for i, (letter, start, length, _, _) in enumerate(runs):
         groups[letter].append((i, start, length))
 
-    competition = [0] * len(runs)
     opportunity = [None] * len(runs)
     for letter, group in groups.items():
         group_sorted = sorted(group, key=lambda x: x[1])
         for i, (run_id, start, length) in enumerate(group_sorted):
-            if i == 0:
-                competition[run_id] = 1
             if i < len(group_sorted) - 1:
                 next_run_start = group_sorted[i+1][1]
                 gap = next_run_start - start
@@ -116,38 +114,21 @@ def calculate_metrics(path_file):
             else:
                 opportunity[run_id] = 1 
 
-    # Convertimos listas a arrays para facilitar la normalización
 
     arr_opp = np.array(opportunity).reshape(-1, 1)
-    arr_comp = np.array(competition).reshape(-1, 1)
-
-
-    # Normalizamos con MinMaxScaler (valores entre 0 y 1)
     scaler = MinMaxScaler()
 
     opportunity_scaled = scaler.fit_transform(arr_opp).flatten()
-    competition_scaled = scaler.fit_transform(arr_comp).flatten()
 
-
-
-    combined = [norm * opp for norm, opp in zip(norm_lengths, opportunity_scaled)]
-
-    # Construcción final de las métricas
     metrics = []
     for i, (letter, start, length, _, _)  in enumerate(runs):
         metrics.append([
             i,
             #length,
             "{:.3f}".format(norm_lengths[i]),
-            #"{:.2f}".format(competition_scaled[i]),
             "{:.3f}".format(opportunity_scaled[i]),
-            #"{:.3f}".format(combined[i]),
             "{:.3f}".format(distance[i]),
             "{:.3f}".format(density[i]),
-            #format_scientific(norm_lengths[i]),
-            #format_scientific(competition_scaled[i]),
-            #format_scientific(opportunity_scaled[i]),
-            #format_scientific(combined_scaled[i])
         ])
 
     results = [",".join(map(str, sublist)) for sublist in metrics]
